@@ -21,7 +21,7 @@
                             <li class="flex items-center gap-3 px-4 py-3 sm:px-5">
                                 <x-avatar :initials="$interestedParent->initials()" size="sm" />
                                 <div class="min-w-0 flex-1">
-                                    <a href="{{ $interestedParent->adminUrl() }}" wire:navigate class="text-sm font-medium text-ink hover:text-brand-600">{{ $interestedParent->displayName() }}</a>
+                                    <a href="{{ $interestedParent->adminUrl() }}" wire:navigate class="text-sm font-medium text-ink hover:text-brand-600 dark:hover:text-brand-300">{{ $interestedParent->displayName() }}</a>
                                     <p class="text-xs text-ink-faint">{{ $interestedParent->pivot->created_at->diffForHumans() }}</p>
                                 </div>
                                 @if ($surrogate->isAvailableForMatching() && $interestedParent->stage === \App\Enums\ParentStage::Matching)

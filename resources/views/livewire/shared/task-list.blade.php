@@ -34,7 +34,7 @@
                     @class([
                         'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 transition',
                         'border-brand-600 bg-brand-600 text-white' => $task->isCompleted(),
-                        'border-zinc-300 hover:border-brand-500 dark:border-zinc-600' => ! $task->isCompleted(),
+                        'border-zinc-300 hover:border-brand-500 dark:border-zinc-600 dark:hover:border-brand-400/70' => ! $task->isCompleted(),
                     ])
                     aria-label="{{ $task->isCompleted() ? 'Mark as open' : 'Mark as done' }}"
                 >
@@ -54,7 +54,7 @@
                         <span>Added {{ $task->created_at->format('M j') }}</span>
                         @if ($task->taskable && ! $taskableType)
                             <span aria-hidden="true">·</span>
-                            <a href="{{ $task->taskable->adminUrl() }}" wire:navigate class="text-ink-soft hover:text-brand-600">
+                            <a href="{{ $task->taskable->adminUrl() }}" wire:navigate class="text-ink-soft hover:text-brand-600 dark:hover:text-brand-300">
                                 {{ $task->taskable->typeLabel() }}: <span class="font-medium">{{ $task->taskable->displayName() }}</span> →
                             </a>
                         @endif

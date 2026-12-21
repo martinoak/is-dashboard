@@ -34,7 +34,7 @@
     <ul class="space-y-2 p-3 sm:p-4">
         @forelse ($this->agenda as $appointment)
             <li wire:key="agenda-{{ $appointment->id }}">
-                <button type="button" wire:click="$dispatch('edit-appointment', { id: {{ $appointment->id }} })" class="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-2.5 text-left transition hover:border-brand-300 dark:hover:border-brand-500/40">
+                <button type="button" wire:click="$dispatch('edit-appointment', { id: {{ $appointment->id }} })" class="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-2.5 text-left transition hover:border-brand-300 dark:hover:border-brand-500/30">
                     <span class="w-16 shrink-0 text-xs font-semibold tabular-nums text-ink-soft">{{ $appointment->starts_at->format('g:i A') }}</span>
                     <span class="min-w-0 flex-1">
                         <span class="block truncate text-sm font-medium text-ink">{{ $appointment->attendees() ?: 'Team' }}</span>
@@ -47,7 +47,7 @@
         @endforelse
 
         <li>
-            <button type="button" wire:click="$dispatch('book-appointment', { date: '{{ $selectedDate }}' })" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand-400 hover:text-brand-600">
+            <button type="button" wire:click="$dispatch('book-appointment', { date: '{{ $selectedDate }}' })" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand-400 hover:text-brand-600 dark:hover:border-brand-500/40 dark:hover:text-brand-300">
                 <x-icon name="plus" class="size-4" /> Book {{ \Illuminate\Support\Carbon::parse($selectedDate)->format('M j') }}
             </button>
         </li>

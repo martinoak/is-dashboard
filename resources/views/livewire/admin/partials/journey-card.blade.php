@@ -6,7 +6,7 @@
                 <x-avatar :initials="$partner->initials()" />
                 <div>
                     <p class="text-xs text-ink-faint">Matched with</p>
-                    <a href="{{ $partner->adminUrl() }}" wire:navigate class="font-medium text-ink hover:text-brand-600">{{ $partner->displayName() }}</a>
+                    <a href="{{ $partner->adminUrl() }}" wire:navigate class="font-medium text-ink hover:text-brand-600 dark:hover:text-brand-300">{{ $partner->displayName() }}</a>
                 </div>
             </div>
             <x-button variant="secondary" size="sm" :href="route('admin.journeys.show', $journey)">Open match →</x-button>

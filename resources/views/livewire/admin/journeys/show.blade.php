@@ -15,9 +15,9 @@
                 </div>
                 <div>
                     <h1 class="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                        <a href="{{ $journey->surrogate->adminUrl() }}" wire:navigate class="hover:text-brand-600">{{ $journey->surrogate->displayName() }}</a>
+                        <a href="{{ $journey->surrogate->adminUrl() }}" wire:navigate class="hover:text-brand-600 dark:hover:text-brand-300">{{ $journey->surrogate->displayName() }}</a>
                         <span class="text-ink-faint">&</span>
-                        <a href="{{ $journey->intendedParent->adminUrl() }}" wire:navigate class="hover:text-brand-600">{{ $journey->intendedParent->displayName() }}</a>
+                        <a href="{{ $journey->intendedParent->adminUrl() }}" wire:navigate class="hover:text-brand-600 dark:hover:text-brand-300">{{ $journey->intendedParent->displayName() }}</a>
                     </h1>
                     <p class="text-sm text-ink-soft">Matched {{ $journey->matched_on->format('F j, Y') }} · {{ $journey->matched_on->diffForHumans() }}</p>
                 </div>

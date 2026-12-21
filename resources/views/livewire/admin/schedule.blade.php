@@ -31,7 +31,7 @@
                 <ul class="flex-1 space-y-2 p-2">
                     @foreach ($day['appointments'] as $appointment)
                         <li wire:key="appointment-{{ $appointment->id }}">
-                            <button type="button" wire:click="$dispatch('edit-appointment', { id: {{ $appointment->id }} })" class="w-full rounded-xl border border-line bg-muted/60 p-2.5 text-left transition hover:border-brand-300 dark:hover:border-brand-500/40">
+                            <button type="button" wire:click="$dispatch('edit-appointment', { id: {{ $appointment->id }} })" class="w-full rounded-xl border border-line bg-muted/60 p-2.5 text-left transition hover:border-brand-300 dark:hover:border-brand-500/30">
                                 <span class="block text-xs font-semibold tabular-nums text-brand-600 dark:text-brand-400">{{ $appointment->starts_at->format('g:i A') }}</span>
                                 <span class="mt-0.5 block text-sm font-medium leading-snug text-ink">{{ $appointment->title }}</span>
                                 @if ($appointment->attendees())

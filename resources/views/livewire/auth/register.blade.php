@@ -11,7 +11,7 @@
                         <label @class([
                             'flex cursor-pointer flex-col gap-1 rounded-2xl border p-3.5 transition',
                             'border-brand-500 bg-brand-50 ring-3 ring-brand-500/15 dark:bg-brand-500/10' => $role === $value,
-                            'border-line hover:border-brand-300' => $role !== $value,
+                            'border-line hover:border-brand-300 dark:hover:border-brand-500/40' => $role !== $value,
                         ])>
                             <input type="radio" wire:model.live="role" value="{{ $value }}" class="sr-only">
                             <x-icon :name="$optionIcon" class="text-brand-600 dark:text-brand-400" />

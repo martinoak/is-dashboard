@@ -26,7 +26,7 @@
                 <p class="text-xs font-semibold uppercase tracking-wide text-ink-faint">Demo accounts</p>
                 <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                     @foreach (['admin@example.com' => ['Agency', 'home'], 'ava@example.com' => ['Surrogate', 'heart'], 'james@example.com' => ['Parents', 'users']] as $demoEmail => [$demoLabel, $demoIcon])
-                        <button type="button" wire:click="fillDemo('{{ $demoEmail }}')" class="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-soft transition hover:border-brand-300 hover:text-ink">
+                        <button type="button" wire:click="fillDemo('{{ $demoEmail }}')" class="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-soft transition hover:border-brand-300 hover:text-ink dark:hover:border-brand-500/40">
                             <x-icon :name="$demoIcon" class="size-4 text-brand-500" /> {{ $demoLabel }}
                         </button>
                     @endforeach

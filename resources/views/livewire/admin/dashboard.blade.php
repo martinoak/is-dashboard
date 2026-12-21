@@ -7,7 +7,7 @@
     </x-page-header>
 
     @if ($this->stats['applications'] > 0)
-        <a href="{{ route('admin.surrogates.index', ['stage' => 'applied']) }}" wire:navigate class="mb-6 flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800 transition hover:bg-brand-100 dark:border-brand-500/20 dark:bg-brand-500/10 dark:text-brand-200">
+        <a href="{{ route('admin.surrogates.index', ['stage' => 'applied']) }}" wire:navigate class="mb-6 flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800 transition hover:bg-brand-100 dark:border-brand-500/20 dark:bg-brand-500/10 dark:hover:bg-brand-500/15 dark:text-brand-200">
             <x-icon name="sparkles" class="text-brand-500" />
             <span class="flex-1"><strong>{{ $this->stats['applications'] }} new {{ str('application')->plural($this->stats['applications']) }}</strong> waiting for review</span>
             <span class="font-medium">Review →</span>

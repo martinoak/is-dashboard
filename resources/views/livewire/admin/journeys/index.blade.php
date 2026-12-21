@@ -17,7 +17,7 @@
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($this->journeys as $journey)
-            <a href="{{ route('admin.journeys.show', $journey) }}" wire:navigate wire:key="journey-{{ $journey->id }}" class="group rounded-2xl border border-line bg-surface p-5 shadow-xs transition hover:border-brand-300 dark:hover:border-brand-500/40">
+            <a href="{{ route('admin.journeys.show', $journey) }}" wire:navigate wire:key="journey-{{ $journey->id }}" class="group rounded-2xl border border-line bg-surface p-5 shadow-xs transition hover:border-brand-300 dark:hover:border-brand-500/30">
                 <div class="flex items-center justify-between">
                     <div class="flex -space-x-2">
                         <x-avatar :initials="$journey->surrogate->initials()" class="ring-2 ring-surface" />
