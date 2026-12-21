@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/livewire/src/Features/SupportPagination/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../app';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic surface/ink tokens switch with the theme, so most markup needs no dark: variants.
+ */
+:root {
+    --app-canvas: #f6f6f8;
+    --app-surface: #ffffff;
+    --app-muted: #f2f2f5;
+    --app-line: #e5e5ea;
+    --app-ink: #17171c;
+    --app-ink-soft: #55556a;
+    --app-ink-faint: #9b9bab;
+}
+
+.dark {
+    --app-canvas: #0c0c10;
+    --app-surface: #15151b;
+    --app-muted: #1d1d25;
+    --app-line: #2a2a34;
+    --app-ink: #f3f3f6;
+    --app-ink-soft: #a9a9b8;
+    --app-ink-faint: #6e6e80;
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-canvas: var(--app-canvas);
+    --color-surface: var(--app-surface);
+    --color-muted: var(--app-muted);
+    --color-line: var(--app-line);
+    --color-ink: var(--app-ink);
+    --color-ink-soft: var(--app-ink-soft);
+    --color-ink-faint: var(--app-ink-faint);
+}
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Inclusive Surrogacy magenta; 600 is the exact logo colour. */
+    --color-brand-50: oklch(0.972 0.016 357);
+    --color-brand-100: oklch(0.945 0.035 357);
+    --color-brand-200: oklch(0.895 0.075 357);
+    --color-brand-300: oklch(0.82 0.14 358);
+    --color-brand-400: oklch(0.72 0.205 358);
+    --color-brand-500: oklch(0.655 0.235 358.6);
+    --color-brand-600: #e6007e;
+    --color-brand-700: oklch(0.52 0.21 358.6);
+    --color-brand-800: oklch(0.445 0.175 358);
+    --color-brand-900: oklch(0.385 0.135 357);
+    --color-brand-950: oklch(0.27 0.095 357);
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-canvas text-ink antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
