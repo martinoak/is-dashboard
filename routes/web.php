@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::livewire('/login', Auth\Login::class)->name('login');
     Route::livewire('/register', Auth\Register::class)->name('register');
+    Route::livewire('/forgot-password', Auth\ForgotPassword::class)->name('password.request');
+    Route::livewire('/reset-password/{token}', Auth\ResetPassword::class)->name('password.reset');
 });
 
 Route::middleware('auth')->group(function () {

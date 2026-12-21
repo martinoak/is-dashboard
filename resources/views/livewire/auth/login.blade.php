@@ -5,7 +5,10 @@
 
         <form wire:submit="login" class="mt-6 space-y-4">
             <x-form.input label="Email" type="email" wire:model="email" autocomplete="email" autofocus />
-            <x-form.input label="Password" type="password" wire:model="password" autocomplete="current-password" />
+            <div>
+                <x-form.input label="Password" type="password" wire:model="password" autocomplete="current-password" />
+                <a href="{{ route('password.request') }}" wire:navigate class="mt-1.5 inline-block text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">Forgot password?</a>
+            </div>
 
             <label class="flex items-center gap-2 text-sm text-ink-soft">
                 <input type="checkbox" wire:model="remember" class="size-4 rounded border-line accent-brand-600">
