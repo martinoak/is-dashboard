@@ -1,0 +1,113 @@
+name: Test & deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push waits for the running one.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+env:
+  PHP_VERSION: '8.5'       # matches php8.5-fpm on the VPS
+  NODE_VERSION: '24'
+  VPS_HOST: 92.5.75.165
+  VPS_USER: deploy
+  VPS_PATH: /var/www/surrohub
+  # Pinned host key of the VPS, so CI refuses to talk to an impostor.
+  VPS_KNOWN_HOST: 92.5.75.165 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ6tKaXbYRyYG/Ji00sYs3729aTmWLextJugi9RgrLOY
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, pdo_sqlite, sqlite3, intl, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run tests
+        run: php artisan test --compact
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, pdo_sqlite, sqlite3, intl, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # The VPS has no Node and gets a production vendor/, so both are built here.
+      - name: Build production release
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+        run: |
+          if [ -z "$VPS_DEPLOY_KEY" ]; then
+            echo "::error::Repository secret VPS_DEPLOY_KEY is missing (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOST" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          CONFIG
+
+      - name: Upload release
+        run: |
+          rsync -rltz --omit-dir-times --delete \
+            --exclude-from=.github/deploy/rsync-excludes \
+            ./ "vps:$VPS_PATH/"
+
+      - name: Migrate and rebuild caches
+        run: ssh vps 'bash -s' < .github/deploy/post-deploy.sh
+
+      - name: Smoke test
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' https://surrohub.oakon.cloud/login)
+          echo "GET /login → $status"
+          test "$status" = 200

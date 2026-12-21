@@ -1,0 +1,20 @@
+# Paths rsync must never send to (or delete on) the VPS. Runtime state lives on the server.
+.git/
+.github/
+.env
+.env.backup
+.env.production
+/node_modules/
+/tests/
+/storage/
+/database/*.sqlite
+/database/*.sqlite-*
+/bootstrap/cache/*.php
+/public/hot
+/public/storage
+/.claude/
+/.idea/
+/.phpunit.cache/
+.phpunit.result.cache
+/AGENTS.md
+/CLAUDE.md
