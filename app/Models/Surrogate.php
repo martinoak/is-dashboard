@@ -6,11 +6,13 @@ use App\Enums\SurrogateStage;
 use App\Models\Concerns\IsClientProfile;
 use Database\Factories\SurrogateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['user_id', 'first_name', 'last_name', 'email', 'phone', 'date_of_birth', 'city', 'state', 'bmi', 'previous_births', 'stage', 'bio'])]
+#[Fillable(['user_id', 'first_name', 'last_name', 'email', 'phone', 'date_of_birth', 'city', 'state', 'bmi', 'previous_births', 'stage', 'bio', 'questionnaire', 'questionnaire_submitted_at'])]
+#[Hidden(['questionnaire'])]
 class Surrogate extends Model
 {
     /** @use HasFactory<SurrogateFactory> */
@@ -26,6 +28,8 @@ class Surrogate extends Model
             'bmi' => 'decimal:1',
             'previous_births' => 'integer',
             'stage' => SurrogateStage::class,
+            'questionnaire' => 'encrypted:array',
+            'questionnaire_submitted_at' => 'datetime',
         ];
     }
 

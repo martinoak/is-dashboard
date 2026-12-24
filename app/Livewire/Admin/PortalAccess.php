@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Actions\InviteSurrogate;
 use App\Enums\UserRole;
 use App\Models\IntendedParent;
 use App\Models\Surrogate;
@@ -44,6 +45,17 @@ class PortalAccess extends Component
         $this->showForm = true;
     }
 
+    public function resendInvitation(InviteSurrogate $invite): void
+    {
+        $user = $this->profile->user;
+
+        if (! $user?->isSurrogate() || $user->hasVerifiedEmail()) {
+            return;
+        }
+
+        $this->dispatch('toast', message: $invite->send($user) ? 'Invitation sent' : 'The email could not be sent');
+    }
+
     public function grant(): void
     {
         $profile = $this->profile;
@@ -70,6 +82,9 @@ class PortalAccess extends Component
                 'password' => $this->password,
                 'role' => $profile instanceof Surrogate ? UserRole::Surrogate : UserRole::Parent,
             ]);
+
+            // The agency hands this login over itself, so no verification email is needed.
+            $user->forceFill(['email_verified_at' => now()])->save();
 
             $profile->user()->associate($user)->save();
         });

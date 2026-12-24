@@ -3,23 +3,42 @@
         <h1 class="text-2xl font-semibold tracking-tight">Welcome back</h1>
         <p class="mt-1 text-sm text-ink-soft">Sign in to your agency workspace or family portal.</p>
 
-        <form wire:submit="login" class="mt-6 space-y-4">
-            <x-form.input label="Email" type="email" wire:model="email" autocomplete="email" autofocus />
+        <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4">
+            @csrf
+            <x-form.input label="Email" type="email" name="email" wire:model="email" autocomplete="email" autofocus />
             <div>
-                <x-form.input label="Password" type="password" wire:model="password" autocomplete="current-password" />
+                <x-form.input label="Password" type="password" name="password" wire:model="password" autocomplete="current-password" />
                 <a href="{{ route('password.request') }}" wire:navigate class="mt-1.5 inline-block text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">Forgot password?</a>
             </div>
 
             <label class="flex items-center gap-2 text-sm text-ink-soft">
-                <input type="checkbox" wire:model="remember" class="size-4 rounded border-line accent-brand-600">
+                <input type="checkbox" id="remember" name="remember" class="size-4 rounded border-line accent-brand-600">
                 Keep me signed in
             </label>
 
-            <x-button type="submit" class="w-full" wire:loading.attr="disabled">
-                <span wire:loading.remove wire:target="login">Sign in</span>
-                <span wire:loading wire:target="login">Signing in…</span>
-            </x-button>
+            <x-button type="submit" class="w-full">Sign in</x-button>
         </form>
+
+        @if (\Laravel\Fortify\Features::canManagePasskeys())
+            <div
+                class="mt-3"
+                x-data="{
+                    error: '',
+                    async signIn() {
+                        this.error = '';
+                        try {
+                            const response = await window.Passkeys.verify({ remember: document.getElementById('remember').checked });
+                            window.location.href = response.redirect;
+                        } catch (exception) {
+                            this.error = exception.message;
+                        }
+                    },
+                }"
+            >
+                <x-button variant="secondary" icon="key" class="w-full" x-on:click="signIn">Sign in with a passkey</x-button>
+                <p x-show="error" x-text="error" x-cloak class="mt-2 text-xs text-red-600 dark:text-red-400"></p>
+            </div>
+        @endif
 
         @unless (app()->isProduction())
             <div class="mt-6 rounded-2xl bg-muted p-4">

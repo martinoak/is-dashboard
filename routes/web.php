@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\LogoutController;
+use App\Http\Middleware\RequireTwoFactorForAgency;
+use App\Livewire\Account;
 use App\Livewire\Admin;
 use App\Livewire\Auth;
 use App\Livewire\Portal;
@@ -11,13 +12,17 @@ Route::middleware('guest')->group(function () {
     Route::livewire('/register', Auth\Register::class)->name('register');
     Route::livewire('/forgot-password', Auth\ForgotPassword::class)->name('password.request');
     Route::livewire('/reset-password/{token}', Auth\ResetPassword::class)->name('password.reset');
+    Route::livewire('/two-factor-challenge', Auth\TwoFactorChallenge::class)->name('two-factor.login');
+    Route::livewire('/invitation/{user}', Auth\AcceptInvitation::class)->name('invitation.accept')->middleware('signed');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/', fn () => redirect()->route(auth()->user()->role->homeRoute()))->name('home');
-    Route::post('/logout', LogoutController::class)->name('logout');
+    Route::livewire('/email/verify', Auth\VerifyEmail::class)->name('verification.notice');
+    Route::livewire('/user/confirm-password', Auth\ConfirmPassword::class)->name('password.confirm');
+    Route::livewire('/security', Account\Security::class)->name('security')->middleware('verified');
 
-    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['role:admin', 'verified', RequireTwoFactorForAgency::class])->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/', Admin\Dashboard::class)->name('dashboard');
 
         Route::livewire('/surrogates', Admin\Surrogates\Index::class)->name('surrogates.index');
@@ -38,10 +43,11 @@ Route::middleware('auth')->group(function () {
         Route::livewire('/todos', Admin\Tasks::class)->name('tasks');
     });
 
-    Route::middleware('role:surrogate,parent')->prefix('portal')->name('portal.')->group(function () {
+    Route::middleware(['role:surrogate,parent', 'verified'])->prefix('portal')->name('portal.')->group(function () {
         Route::livewire('/', Portal\Dashboard::class)->name('dashboard');
         Route::livewire('/messages', Portal\Messages::class)->name('messages');
         Route::livewire('/profile', Portal\Profile::class)->name('profile');
+        Route::livewire('/questionnaire', Portal\Questionnaire::class)->name('questionnaire')->middleware('role:surrogate');
         Route::livewire('/surrogates', Portal\Surrogates::class)->name('surrogates')->middleware('role:parent');
     });
 });

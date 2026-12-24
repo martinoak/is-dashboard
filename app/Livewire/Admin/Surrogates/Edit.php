@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Surrogates;
 
+use App\Actions\InviteSurrogate;
 use App\Livewire\Forms\SurrogateForm;
 use App\Models\Surrogate;
 use Livewire\Component;
@@ -17,12 +18,19 @@ class Edit extends Component
         }
     }
 
-    public function save(): void
+    public function save(InviteSurrogate $invite): void
     {
-        $isNew = $this->form->surrogate === null;
-        $surrogate = $this->form->save();
+        if ($this->form->surrogate) {
+            $surrogate = $this->form->save();
+            $message = 'Changes saved';
+        } else {
+            $surrogate = $invite->handle($this->form->validateInvitation());
+            $message = $invite->send($surrogate->user)
+                ? 'Surrogate added and invitation sent'
+                : 'Surrogate added, but the invitation email could not be sent';
+        }
 
-        session()->flash('toast', $isNew ? 'Surrogate added' : 'Changes saved');
+        session()->flash('toast', $message);
 
         $this->redirectRoute('admin.surrogates.show', $surrogate, navigate: true);
     }

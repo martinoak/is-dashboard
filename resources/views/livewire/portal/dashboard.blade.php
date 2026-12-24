@@ -20,6 +20,19 @@
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
+            @if ($isSurrogate && ! $profile->questionnaire_submitted_at)
+                <x-card>
+                    <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300"><x-icon name="document" class="size-6" /></span>
+                        <div class="flex-1">
+                            <p class="font-semibold text-ink">Fill in your questionnaire</p>
+                            <p class="text-sm text-ink-soft">It’s the first step, and our team needs it to review your application.</p>
+                        </div>
+                        <x-button :href="route('portal.questionnaire')">Start</x-button>
+                    </div>
+                </x-card>
+            @endif
+
             <x-card title="Your journey">
                 @if ($profile->stage->value === 'inactive')
                     <p class="text-sm text-ink-soft">Your profile is currently inactive. Message the team if you’d like to pick things back up.</p>

@@ -4,6 +4,8 @@ namespace App\Livewire\Forms;
 
 use App\Enums\SurrogateStage;
 use App\Models\Surrogate;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 
@@ -57,7 +59,7 @@ class SurrogateForm extends Form
         return [
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('surrogates', 'email')->ignore($this->surrogate)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('surrogates', 'email')->ignore($this->surrogate), Rule::unique('users', 'email')->ignore($this->surrogate?->user_id)],
             'phone' => ['nullable', 'string', 'max:40'],
             'date_of_birth' => ['nullable', 'date', 'before:-18 years'],
             'city' => ['nullable', 'string', 'max:100'],
@@ -69,17 +71,35 @@ class SurrogateForm extends Form
         ];
     }
 
+    /**
+     * A new surrogate needs only a name and email; the questionnaire collects the rest.
+     *
+     * @return array{first_name: string, last_name: string, email: string}
+     */
+    public function validateInvitation(): array
+    {
+        $this->email = Str::lower(trim($this->email));
+
+        return $this->validate([
+            ...Arr::only($this->rules(), ['first_name', 'last_name']),
+            'email' => ['required', 'email', 'max:255', 'unique:users,email', 'unique:surrogates,email', 'unique:intended_parents,email'],
+        ]);
+    }
+
     public function save(): Surrogate
     {
         $validated = $this->validate();
         $validated['bmi'] = $validated['bmi'] === '' ? null : $validated['bmi'];
 
-        if ($this->surrogate) {
-            $this->surrogate->update($validated);
+        $this->surrogate->update($validated);
 
-            return $this->surrogate;
+        // Until the invitation is accepted, a corrected email must reach the login too.
+        $user = $this->surrogate->user;
+
+        if ($user && ! $user->hasVerifiedEmail()) {
+            $user->update(['name' => $this->surrogate->fullName(), 'email' => $this->surrogate->email]);
         }
 
-        return Surrogate::create($validated);
+        return $this->surrogate;
     }
 }

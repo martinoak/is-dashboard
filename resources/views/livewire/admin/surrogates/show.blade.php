@@ -44,6 +44,21 @@
                 @endif
             </x-card>
 
+            <x-card title="Questionnaire" :description="$surrogate->questionnaire_submitted_at ? 'Sent '.$surrogate->questionnaire_submitted_at->format('M j, Y') : null">
+                @if ($surrogate->questionnaire_submitted_at)
+                    <dl class="space-y-4 text-sm">
+                        @foreach (\App\Support\SurrogateQuestionnaire::questions() as $key => $question)
+                            <div wire:key="answer-{{ $key }}">
+                                <dt class="text-ink-faint">{{ $question['label'] }}</dt>
+                                <dd class="mt-0.5 font-medium whitespace-pre-line text-ink">{{ implode(', ', (array) ($surrogate->questionnaire[$key] ?? [])) ?: '—' }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @else
+                    <p class="text-sm text-ink-soft">Not filled in yet.</p>
+                @endif
+            </x-card>
+
             <livewire:shared.task-list taskable-type="surrogate" :taskable-id="$surrogate->id" :key="'tasks-surrogate-'.$surrogate->id" />
             <livewire:shared.notes-feed notable-type="surrogate" :notable-id="$surrogate->id" :key="'notes-surrogate-'.$surrogate->id" />
         </div>

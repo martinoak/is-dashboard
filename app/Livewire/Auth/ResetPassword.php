@@ -50,6 +50,8 @@ class ResetPassword extends Component
                 $user->forceFill([
                     'password' => $this->password,
                     'remember_token' => Str::random(60),
+                    // Following the emailed link proves the address is theirs.
+                    'email_verified_at' => $user->email_verified_at ?? now(),
                 ])->save();
 
                 event(new PasswordReset($user));

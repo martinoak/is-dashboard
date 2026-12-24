@@ -5,11 +5,11 @@ namespace Tests\Feature;
 use App\Enums\ParentStage;
 use App\Enums\SurrogateStage;
 use App\Enums\UserRole;
-use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Models\Surrogate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -28,7 +28,7 @@ class RegistrationTest extends TestCase
             ->set('password_confirmation', 'secret-password')
             ->call('register')
             ->assertHasNoErrors()
-            ->assertRedirect(route('portal.dashboard'));
+            ->assertRedirect(route('portal.questionnaire'));
 
         $user = User::where('email', 'nina@example.com')->firstOrFail();
         $this->assertAuthenticatedAs($user);
@@ -69,24 +69,31 @@ class RegistrationTest extends TestCase
     {
         $surrogate = Surrogate::factory()->withPortalAccount()->create();
 
-        Livewire::test(Login::class)
-            ->set('email', $surrogate->email)
-            ->set('password', 'password')
-            ->call('login')
-            ->assertRedirect(route('portal.dashboard'));
+        $this->post(route('login.store'), ['email' => $surrogate->email, 'password' => 'password'])
+            ->assertRedirect('/');
 
         $this->assertAuthenticatedAs($surrogate->user);
+        $this->get(route('home'))->assertRedirect(route('portal.dashboard'));
     }
 
-    public function test_login_rejects_a_wrong_password(): void
+    public function test_keep_me_signed_in_sets_the_remember_cookie(): void
     {
         $user = User::factory()->create();
 
-        Livewire::test(Login::class)
-            ->set('email', $user->email)
-            ->set('password', 'wrong')
-            ->call('login')
-            ->assertHasErrors('email');
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password', 'remember' => 'on'])
+            ->assertCookie(Auth::guard()->getRecallerName());
+    }
+
+    public function test_login_rejects_a_wrong_password_and_then_throttles(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, 5) as $attempt) {
+            $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong'])
+                ->assertSessionHasErrors(['email' => __('auth.failed')]);
+        }
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
 
         $this->assertGuest();
     }

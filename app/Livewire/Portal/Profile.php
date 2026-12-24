@@ -5,7 +5,6 @@ namespace App\Livewire\Portal;
 use App\Models\IntendedParent;
 use App\Models\Surrogate;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -26,12 +25,6 @@ class Profile extends Component
     public string $partner_name = '';
 
     public string $bio = '';
-
-    public string $current_password = '';
-
-    public string $password = '';
-
-    public string $password_confirmation = '';
 
     public function mount(): void
     {
@@ -82,18 +75,5 @@ class Profile extends Component
         });
 
         $this->dispatch('toast', message: 'Profile saved');
-    }
-
-    public function updatePassword(): void
-    {
-        $validated = $this->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-        ]);
-
-        auth()->user()->update(['password' => $validated['password']]);
-
-        $this->reset('current_password', 'password', 'password_confirmation');
-        $this->dispatch('toast', message: 'Password updated');
     }
 }

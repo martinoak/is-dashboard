@@ -24,18 +24,5 @@
                 </div>
             </x-card>
         </form>
-
-        <form wire:submit="updatePassword">
-            <x-card title="Password">
-                <div class="grid gap-4 sm:grid-cols-3">
-                    <x-form.input label="Current password" type="password" wire:model="current_password" autocomplete="current-password" />
-                    <x-form.input label="New password" type="password" wire:model="password" autocomplete="new-password" />
-                    <x-form.input label="Confirm" type="password" wire:model="password_confirmation" autocomplete="new-password" />
-                </div>
-                <div class="mt-5 flex justify-end">
-                    <x-button type="submit" variant="secondary">Update password</x-button>
-                </div>
-            </x-card>
-        </form>
     </div>
 </div>

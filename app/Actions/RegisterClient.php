@@ -6,14 +6,17 @@ use App\Enums\ParentStage;
 use App\Enums\SurrogateStage;
 use App\Enums\TaskPriority;
 use App\Enums\UserRole;
+use App\Mail\SurrogateWelcomeMail;
 use App\Models\IntendedParent;
 use App\Models\Surrogate;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Self sign-up for surrogates and intended parents: creates the portal account,
- * the pipeline profile and a review to-do for the agency.
+ * the pipeline profile and a review to-do for the agency. Surrogates are also
+ * emailed the entry questionnaire.
  */
 class RegisterClient
 {
@@ -22,7 +25,7 @@ class RegisterClient
      */
     public function handle(UserRole $role, array $data): User
     {
-        return DB::transaction(function () use ($role, $data): User {
+        $user = DB::transaction(function () use ($role, $data): User {
             $user = User::create([
                 'name' => "{$data['first_name']} {$data['last_name']}",
                 'email' => $data['email'],
@@ -53,5 +56,14 @@ class RegisterClient
 
             return $user;
         });
+
+        // A mail server problem must not undo or block a completed sign-up.
+        rescue(fn () => $user->sendEmailVerificationNotification());
+
+        if ($role === UserRole::Surrogate) {
+            rescue(fn () => Mail::to($user)->send(new SurrogateWelcomeMail($user)));
+        }
+
+        return $user;
     }
 }

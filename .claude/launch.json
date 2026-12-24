@@ -6,6 +6,12 @@
       "runtimeExecutable": "php8.4",
       "runtimeArgs": ["artisan", "serve", "--port=8000"],
       "port": 8000
+    },
+    {
+      "name": "surrohub-windows",
+      "runtimeExecutable": "C:\\php\\php.exe",
+      "runtimeArgs": ["artisan", "serve", "--port=8000"],
+      "port": 8000
     }
   ]
 }

@@ -5,6 +5,17 @@
     />
 
     <form wire:submit="save" class="space-y-6">
+        @if (! $form->surrogate)
+            <x-card title="Invite a surrogate" description="They get an email to choose a password and fill in the questionnaire.">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-form.input label="First name" wire:model="form.first_name" />
+                    <x-form.input label="Last name" wire:model="form.last_name" />
+                    <div class="sm:col-span-2">
+                        <x-form.input label="Email" type="email" wire:model="form.email" />
+                    </div>
+                </div>
+            </x-card>
+        @else
         <x-card title="Personal details">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-form.input label="First name" wire:model="form.first_name" />
@@ -29,9 +40,11 @@
             <x-form.textarea label="Bio (shared with intended parents)" wire:model="form.bio" rows="5" />
         </x-card>
 
+        @endif
+
         <div class="flex justify-end gap-2">
             <x-button variant="secondary" :href="$form->surrogate ? route('admin.surrogates.show', $form->surrogate) : route('admin.surrogates.index')">Cancel</x-button>
-            <x-button type="submit">{{ $form->surrogate ? 'Save changes' : 'Add surrogate' }}</x-button>
+            <x-button type="submit">{{ $form->surrogate ? 'Save changes' : 'Send invitation' }}</x-button>
         </div>
     </form>
 </div>

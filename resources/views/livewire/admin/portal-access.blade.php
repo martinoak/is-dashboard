@@ -8,6 +8,10 @@
             </div>
         </div>
         <x-button variant="secondary" icon="chat" class="mt-4 w-full" :href="route('admin.messages', ['client' => $this->profile->user_id])">Send message</x-button>
+        @if ($this->profile->user->isSurrogate() && ! $this->profile->user->hasVerifiedEmail())
+            <p class="mt-4 text-xs text-ink-faint">Email not confirmed yet.</p>
+            <x-button variant="ghost" icon="mail" class="mt-1 w-full" wire:click="resendInvitation">Send invitation again</x-button>
+        @endif
     @else
         <p class="text-sm text-ink-soft">{{ $this->profile->first_name }} can’t sign in yet. Create a login so they can follow their journey and message your team.</p>
         <x-button variant="secondary" icon="key" class="mt-4 w-full" wire:click="openForm">Grant portal access</x-button>

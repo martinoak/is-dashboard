@@ -55,6 +55,6 @@ class Register extends Component
         Auth::login($user);
         session()->regenerate();
 
-        $this->redirectRoute('portal.dashboard', navigate: true);
+        $this->redirectRoute($user->isSurrogate() ? 'portal.questionnaire' : 'portal.dashboard', navigate: true);
     }
 }

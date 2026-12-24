@@ -33,6 +33,7 @@ class Navigation
                     ['label' => 'Messages', 'route' => 'admin.messages', 'icon' => 'chat', 'active' => 'admin.messages', 'badge' => $unreadMessages],
                     ['label' => 'Scheduling', 'route' => 'admin.schedule', 'icon' => 'calendar', 'active' => 'admin.schedule'],
                     ['label' => 'To-Dos', 'route' => 'admin.tasks', 'icon' => 'check-circle', 'active' => 'admin.tasks', 'badge' => Task::query()->open()->whereDate('due_on', '<=', today())->count()],
+                    ['label' => 'Security', 'route' => 'security', 'icon' => 'key', 'active' => 'security'],
                 ]],
             ],
             UserRole::Surrogate, UserRole::Parent => [
@@ -41,8 +42,12 @@ class Navigation
                     $user->isParent()
                         ? ['label' => 'Surrogates', 'route' => 'portal.surrogates', 'icon' => 'heart', 'active' => 'portal.surrogates']
                         : null,
+                    $user->isSurrogate()
+                        ? ['label' => 'Questionnaire', 'route' => 'portal.questionnaire', 'icon' => 'document', 'active' => 'portal.questionnaire']
+                        : null,
                     ['label' => 'Messages', 'route' => 'portal.messages', 'icon' => 'chat', 'active' => 'portal.messages', 'badge' => $unreadMessages],
                     ['label' => 'My profile', 'route' => 'portal.profile', 'icon' => 'user', 'active' => 'portal.profile'],
+                    ['label' => 'Security', 'route' => 'security', 'icon' => 'key', 'active' => 'security'],
                 ]))],
             ],
         };

@@ -2,6 +2,10 @@
  * Theme handling: "light", "dark" or "system" (default), stored per browser.
  * Alpine is bundled with Livewire, so only the theme helper lives here.
  */
+import { Passkeys } from '@laravel/passkeys';
+
+window.Passkeys = Passkeys;
+
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 
 function storedTheme() {
